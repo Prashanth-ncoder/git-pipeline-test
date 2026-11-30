@@ -19,7 +19,9 @@ Argument names in messages: `divide` uses `numerator` and `divisor`,
 for each list item.
 
 Strings are rejected, not converted: `discount(100, "10")` raises
-`TypeError: discount: percent must be a finite number, got str`.
+`TypeError: discount: percent must be a finite number, got str`. Type checks
+are exact: only `int` and `float` are accepted, so float subclasses such as
+`numpy.float64` are rejected too.
 
 `average` averages a list whose plain sum overflows (for example
 `[sys.float_info.max, sys.float_info.max]`) by summing element by element, so

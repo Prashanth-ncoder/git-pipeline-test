@@ -62,13 +62,11 @@ def average(values):
     for value in values:
         _require_finite_number("average", "values element", value)
     count = len(values)
-    try:
-        # sum() of huge ints and int/int division stay exact, so an int sum
-        # beyond the float range still gives a finite mean.
-        mean = sum(values) / count
-    except OverflowError:
-        mean = None
-    if mean is not None and math.isfinite(mean):
+    # Every element fits in a float, so the exact int sum divided by count
+    # (int true division) is within the float range even when the int sum is
+    # not; a float sum that overflows to inf falls back to the element-wise mean.
+    mean = sum(values) / count
+    if math.isfinite(mean):
         return mean
     return _require_finite_result(
         "average", sum(value / count for value in values)
@@ -85,4 +83,8 @@ def discount(price, percent):
     _require_finite_number("discount", "percent", percent)
     # price / 100 first, so price * percent does not overflow before the result
     # is checked (for example discount(sys.float_info.max, 100) is 0.0).
-    return _require_finite_result("discount", price - (price / 100) * percent)
+    # Convert to float after validation so int operands cannot raise an
+    # unnamed OverflowError from int arithmetic.
+    p = float(price)
+    q = float(percent)
+    return _require_finite_result("discount", p - (p / 100) * q)
