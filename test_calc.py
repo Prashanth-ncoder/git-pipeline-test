@@ -213,6 +213,11 @@ def test_average_float_sum_overflow_uses_element_wise_mean():
 
 
 # Review fixes: an intermediate overflow must not reject a finite result.
+def test_discount_int_operands_overflow_raises_named_error():
+    with pytest.raises(OverflowError, match="^discount: result is not finite"):
+        discount(10**300, 10**300)
+
+
 def test_discount_max_float_price_full_discount_is_zero():
     assert discount(sys.float_info.max, 100) == 0.0
 
