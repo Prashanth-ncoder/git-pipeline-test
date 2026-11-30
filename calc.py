@@ -9,12 +9,19 @@ def _require_finite_number(operation, name, value):
     Strings, None, bool, NaN, Infinity and other types are rejected, never
     coerced. The message names the operation and the argument.
     """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if type(value) not in (int, float):
         raise TypeError(
             f"{operation}: {name} must be a finite number, got {type(value).__name__}"
         )
     if isinstance(value, float) and not math.isfinite(value):
         raise TypeError(f"{operation}: {name} must be a finite number, got {value}")
+    if isinstance(value, int):
+        try:
+            float(value)
+        except OverflowError:
+            raise OverflowError(
+                f"{operation}: {name} is too large to be a finite number (overflow)"
+            ) from None
 
 
 def _require_finite_result(operation, result):

@@ -9,7 +9,8 @@ input returns the same results as before.
 | --- | --- | --- | --- |
 | Division by zero (divisor `0`, `-0` or `0.0`) | `ZeroDivisionError` | `divide: division by zero` | `divide(5, 0)` |
 | Non-numeric argument (string, `None`, `bool`, list, dict) | `TypeError` | `<operation>: <argument> must be a finite number, got <type>` | `divide("5", 2)` |
-| Non-finite argument (`NaN`, `Infinity`, `-Infinity`) | `TypeError` | `<operation>: <argument> must be a finite number, got <value>` | `average([1, float("nan")])` |
+| Non-finite argument (`NaN`, `Infinity`, `-Infinity`) | `TypeError` | `<operation>: <argument> must be a finite number, got <value>` (`<value>` is `nan`, `inf` or `-inf`) | `average([1, float("nan")])` gives `average: values element must be a finite number, got nan` |
+| Integer too large to convert to a float (for example `10**400`) | `OverflowError` | `<operation>: <argument> is too large to be a finite number (overflow)` | `divide(10**400, 1)` gives `divide: numerator is too large to be a finite number (overflow)` |
 | `average` given a non-list, non-tuple value (`None`, number, string, dict, generator) | `TypeError` | `average: values must be a list or tuple, got <type>` | `average(None)` |
 | Result overflows to infinity from finite input | `OverflowError` | `<operation>: result is not finite (overflow)` | `discount(sys.float_info.max, 1000)` |
 

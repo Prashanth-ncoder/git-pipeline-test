@@ -84,7 +84,9 @@ def test_divide_rejects_non_finite_or_non_numeric_argument(bad):
     "bad", ["5", None, True, float("nan"), float("inf"), float("-inf")]
 )
 def test_average_rejects_non_finite_or_non_numeric_element(bad):
-    with pytest.raises(TypeError, match="^average: values element must be a finite number"):
+    with pytest.raises(
+        TypeError, match="^average: values element must be a finite number"
+    ):
         average([1, bad])
 
 
@@ -129,9 +131,45 @@ def test_divide_smallest_subnormal_accepted():
     assert divide(5e-324, 1) == 5e-324
 
 
+def test_divide_by_max_float_divisor_accepted():
+    assert divide(5, sys.float_info.max) == 5 / sys.float_info.max
+
+
+def test_divide_by_smallest_subnormal_overflows_named():
+    with pytest.raises(OverflowError, match="^divide: result is not finite"):
+        divide(1, 5e-324)
+
+
+def test_divide_huge_int_numerator_raises_named_overflow_error():
+    with pytest.raises(OverflowError, match="^divide: numerator is too large"):
+        divide(10**400, 1)
+
+
+def test_average_huge_int_element_raises_named_overflow_error():
+    with pytest.raises(OverflowError, match="^average: values element is too large"):
+        average([10**400, 1])
+
+
+def test_discount_huge_int_raises_named_overflow_error():
+    with pytest.raises(OverflowError, match="^discount: price is too large"):
+        discount(10**400, 1)
+
+
 def test_discount_boundary_small_values_unchanged():
     assert discount(0, 50) == 0
     assert discount(1, 0) == 1
+
+
+def test_discount_negative_percent_increases_price():
+    assert discount(200, -10) == 220
+
+
+def test_discount_decimal_percent_unchanged():
+    assert discount(100, 12.5) == 87.5
+
+
+def test_average_negative_values_unchanged():
+    assert average([-2, 2]) == 0
 
 
 # Overflow of a finite input raises a named OverflowError, never inf.
@@ -153,7 +191,9 @@ def test_average_volume_large_list_of_floats():
 
 def test_average_volume_rejects_bad_element_late_in_list():
     values = list(range(100_000)) + ["x"]
-    with pytest.raises(TypeError, match="^average: values element must be a finite number"):
+    with pytest.raises(
+        TypeError, match="^average: values element must be a finite number"
+    ):
         average(values)
 
 
