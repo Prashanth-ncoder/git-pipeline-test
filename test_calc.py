@@ -201,3 +201,33 @@ def test_divide_volume_many_calls_stay_consistent():
     results = [divide(i, 4) for i in range(1, 10_001)]
     assert results[0] == 0.25
     assert results[-1] == 2500.0
+
+
+# Review fixes: an int sum beyond the float range still gives a finite mean.
+def test_average_int_sum_beyond_float_range_gives_finite_mean():
+    assert average([10**308, 10**308]) == 1e308
+
+
+def test_average_float_sum_overflow_uses_element_wise_mean():
+    assert average([sys.float_info.max, sys.float_info.max]) == sys.float_info.max
+
+
+# Review fixes: an intermediate overflow must not reject a finite result.
+def test_discount_max_float_price_full_discount_is_zero():
+    assert discount(sys.float_info.max, 100) == 0.0
+
+
+def test_discount_large_price_half_discount_is_finite():
+    assert discount(1e308, 50) == 5e307
+
+
+# Review fixes: zero dividend with every zero divisor raises ZeroDivisionError.
+@pytest.mark.parametrize("divisor", [0, -0.0, 0.0])
+def test_divide_zero_dividend_zero_divisor_raises_zero_division(divisor):
+    with pytest.raises(ZeroDivisionError, match="^divide: division by zero$"):
+        divide(0, divisor)
+
+
+# Review fixes: a smallest-subnormal divisor returns a result when the quotient is finite.
+def test_divide_smallest_subnormal_divisor_returns_finite_result():
+    assert divide(5e-324, 5e-324) == 1.0
