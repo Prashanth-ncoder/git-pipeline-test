@@ -6,7 +6,7 @@ Parent: QT-13. Points: 1. Single story; no dependency. Related, not blocking: QT
 
 **Acceptance criteria**
 
-- Given the QT-13 analysis of `calc.py`, when the `average([])` entry is read, then it states that the call raises `ZeroDivisionError` and returns no value.
+- Given the `calc.py` analysis (`docs/ncoder/QT-17-analysis.md`), when the `average([])` entry is read, then it states that the call raises `ZeroDivisionError` and returns no value.
 - Negative: given the analysis, when a reader looks for a fallback value for `average([])`, then it states that none exists in the code (no guard, default or `try` in `average()`), or "to be confirmed" if the code cannot be read.
 - Boundary: given the analysis, when the empty-list case is described, then it is named a known failure and is not described as handled; `average([5])` is shown as `5.0`, not as the empty-list case.
 - Given the story is complete, when the repository diff against `main` is checked, then no code or test file has changed.

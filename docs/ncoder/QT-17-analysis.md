@@ -1,6 +1,6 @@
 # QT-17: calc.py analysis entry for average([])
 
-Source: `calc.py` on `qa/nonsf-review-1` (commit `2b8c65f`). Read from code, not executed.
+Source: `calc.py` on `qa/nonsf-review-1` (last changed in commit `fa652a1`). Read from code, not executed.
 
 ## average(values)
 
