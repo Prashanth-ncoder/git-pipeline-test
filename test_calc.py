@@ -68,6 +68,46 @@ def test_divide_by_float_zero_raises_named_zero_division_error():
         divide(5, 0.0)
 
 
+# Non-numeric and non-finite input is rejected, never coerced.
+@pytest.mark.parametrize(
+    "bad",
+    ["5", None, True, False, [1], {"a": 1}, float("nan"), float("inf"), float("-inf")],
+)
+def test_divide_rejects_non_finite_or_non_numeric_argument(bad):
+    with pytest.raises(TypeError, match="^divide: numerator must be a finite number"):
+        divide(bad, 2)
+    with pytest.raises(TypeError, match="^divide: divisor must be a finite number"):
+        divide(2, bad)
+
+
+@pytest.mark.parametrize(
+    "bad", ["5", None, True, float("nan"), float("inf"), float("-inf")]
+)
+def test_average_rejects_non_finite_or_non_numeric_element(bad):
+    with pytest.raises(TypeError, match="^average: values element must be a finite number"):
+        average([1, bad])
+
+
+@pytest.mark.parametrize(
+    "bad", ["5", None, True, float("nan"), float("inf"), float("-inf")]
+)
+def test_discount_rejects_non_finite_or_non_numeric_argument(bad):
+    with pytest.raises(TypeError, match="^discount: price must be a finite number"):
+        discount(bad, 10)
+    with pytest.raises(TypeError, match="^discount: percent must be a finite number"):
+        discount(100, bad)
+
+
+def test_discount_rejects_string_percent():
+    with pytest.raises(TypeError, match="^discount: percent must be a finite number"):
+        discount(100, "10")
+
+
+def test_discount_rejects_infinite_price():
+    with pytest.raises(TypeError, match="^discount: price must be a finite number"):
+        discount(float("inf"), 10)
+
+
 # Valid input is unchanged, including boundary values.
 def test_divide_negative_and_decimal_inputs_unchanged():
     assert divide(-9, 3) == -3
