@@ -17,3 +17,21 @@ Parent: QT-13. Points: 1. Single story; no dependency. Related, not blocking: QT
 - Adding or editing tests in `test_calc.py`.
 - Changing `average()`, `discount()` or any other code.
 - Publishing to Confluence (no space chosen for this run).
+
+## nCoder links
+
+- Pull request: https://github.com/Prashanth-ncoder/git-pipeline-test/pull/14 (not merged)
+- Branch: `story/QT-17-flag-that-average-raises-zerodivisionerr`
+- Analysis: `docs/ncoder/QT-17-analysis.md`; storyboard: `docs/ncoder/QT-17-storyboard.md`; UAT plan: `docs/ncoder/QT-17-uat-plan.xlsx`
+- Design document: artifact `ast_6e447e4ca3f5525df50f3d84bf01b161` (Confluence page pending: `confluence:pending`)
+- Jira story text: pending (`jira:pending`); design link: `jira-link:pending`
+
+## Closing summary
+
+- **Pull requests:** PR #14 (story branch into `main`), not merged; no CI checks reported.
+- **Branch:** `story/QT-17-flag-that-average-raises-zerodivisionerr`; commits `03f742b`, `398b3d2`, `810e2bd`, `84b97d2`.
+- **What was built:** the `average([])` entry in `docs/ncoder/QT-17-analysis.md` (ZeroDivisionError, no fallback, `average([5])` is `5.0`), the story, storyboard and UAT plan. No code or test file changed in the repo.
+- **Tests:** 12 pytest cases (pytest 8.3.4, Python 3.13.5) against `calc.py` from `origin/qa/nonsf-review-1`: 12 passed, 0 failed. Negative and volume cases included. The tests are untracked in `.qa-run/`, not committed.
+- **Validation:** skipped; the repository has no Salesforce or build validation target.
+- **Manual steps:** decide whether to keep the storyboard in the repo; confirm that `average()` callers are unaffected; run the PR's checks once the repo has a CI workflow.
+- **Open items:** Jira story text and design link pending; Confluence page pending (no space chosen); QT-14 and QT-18 decide whether `average([])` returns 0.
