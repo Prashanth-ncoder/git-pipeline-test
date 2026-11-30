@@ -6,6 +6,8 @@ Parent: QT-13. Points: 1.
 
 ## Frames
 
+Criterion numbers in frames are local to this storyboard, not the QT-13 criteria (1 to 7).
+
 1. **Reviewer**: opens the QT-15 analysis (`docs/ncoder/QT-15-test-calc-tests.md`). **Sees**: "tests in test_calc.py" with the test file named. Criterion 1.
 2. **Reviewer**: reads the two tests. **Sees**: `test_average` (`average([2, 4]) == 3`) and `test_discount` (`discount(100, 10) == 90`), marked passes. Criterion 1.
 3. **Negative**: reviewer looks for a claim about tests not run. **Sees**: no pass or fail claim beyond the recorded run. Criterion 2.

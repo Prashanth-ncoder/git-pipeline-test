@@ -6,6 +6,8 @@ Parent: QT-13. Points: 1.
 
 ## Frames
 
+Criterion numbers in frames are local to this storyboard, not the QT-13 criteria (1 to 7).
+
 1. **Reviewer**: opens the QT-17 analysis (`docs/ncoder/QT-17-average-empty-list.md`). **Sees**: the entry "average([]) raises ZeroDivisionError". Criterion 1.
 2. **Reviewer**: reads the cause. **Sees**: `average([])` computes `sum([]) / len([])`, which is `0 / 0`. Criterion 1.
 3. **Negative**: reviewer looks for a fallback value. **Sees**: "The function does not return a value and does not handle the empty case". Criterion 2.

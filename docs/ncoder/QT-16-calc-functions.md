@@ -6,6 +6,7 @@ Source: `calc.py` as it exists on `origin/qa/nonsf-review-1`. The story branch (
 
 - Returns `sum(values) / len(values)`: the arithmetic mean of a list of numbers.
 - `average([2, 4])` returns `3.0` (Python 3 true division, so the result is a float).
+- `average([5])` returns `5.0` (a one-element list is its own mean).
 - `average([])` raises `ZeroDivisionError` (see QT-17).
 - `average(['a'])` raises `TypeError` because `sum` cannot add a string to an int. Non-numeric items are out of scope for QT-13.
 
@@ -17,4 +18,4 @@ Source: `calc.py` as it exists on `origin/qa/nonsf-review-1`. The story branch (
 
 ## Verification
 
-Both test functions in `test_calc.py` were run against this copy with `python3 -c "import test_calc; test_calc.test_average(); test_calc.test_discount()"` in a scratch folder outside the repository; both passed.
+Checked by reading: the expected values in `test_calc.py` (`average([2,4]) == 3`, `discount(100,10) == 90`) match the arithmetic above. A scratch run of the stdlib `unittest` suite was made outside the repository; it is not committed and is not part of this diff.

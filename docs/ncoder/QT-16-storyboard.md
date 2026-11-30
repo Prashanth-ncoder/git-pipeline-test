@@ -6,11 +6,13 @@ Parent: QT-13. Points: 1.
 
 ## Frames
 
+Criterion numbers in frames are local to this storyboard, not the QT-13 criteria (1 to 7).
+
 1. **Reviewer**: opens the QT-16 analysis (`docs/ncoder/QT-16-calc-functions.md`). **Sees**: the heading "average(values)" and the line "Returns the arithmetic mean". Criterion 1 and 2.
 2. **Reviewer**: reads the example `average([2, 4])` returns `3.0`. **Sees**: the worked result. Criterion 2.
 3. **Reviewer**: opens the `discount(price, percent)` section. **Sees**: "Returns price - price * percent / 100" and `discount(100, 10)` returns `90.0`. Criterion 3.
 4. **Negative**: reviewer looks for the out-of-range percent. **Sees**: `discount(100, 150)` returns `-50.0` and `discount(100, -10)` returns `110.0`, with "no range check is applied". Criterion 3 (negative case).
-5. **Boundary**: reviewer looks at a one-element list. **Sees**: `average([5])` returns `5.0`. Criterion 2 (boundary, to be confirmed in the QT-16 analysis; the one-element result is covered by QT-13 criterion 5).
+5. **Boundary**: reviewer looks at a one-element list. **Sees**: `average([5])` returns `5.0`. QT-13 criterion 5 (boundary; now stated in the QT-16 analysis).
 6. **Unhappy path**: reviewer looks at `average(['a'])`. **Sees**: a `TypeError`, marked out of scope for QT-13.
 7. **Done**: reviewer checks the diff. **Sees**: only `docs/ncoder/` changed, no code file. Criterion 7.
 
