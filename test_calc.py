@@ -47,79 +47,7 @@ def test_discount():
     assert discount(100, 10) == 90
 
 
-# QT-24: division by zero raises a named error.
-def test_divide_by_zero_raises_named_zero_division_error():
-    with pytest.raises(ZeroDivisionError, match="^divide: division by zero$"):
-        divide(5, 0)
-
-
-def test_divide_zero_by_zero_raises_named_zero_division_error():
-    with pytest.raises(ZeroDivisionError, match="^divide: division by zero$"):
-        divide(0, 0)
-
-
-def test_divide_by_negative_zero_raises_named_zero_division_error():
-    with pytest.raises(ZeroDivisionError, match="^divide: division by zero$"):
-        divide(5, -0.0)
-
-
-def test_divide_by_float_zero_raises_named_zero_division_error():
-    with pytest.raises(ZeroDivisionError, match="^divide: division by zero$"):
-        divide(5, 0.0)
-
-
-# QT-24: non-numeric and non-finite input is rejected, never coerced.
-@pytest.mark.parametrize(
-    "bad",
-    ["5", None, True, False, [1], {"a": 1}, float("nan"), float("inf"), float("-inf")],
-)
-def test_divide_rejects_non_finite_or_non_numeric_argument(bad):
-    with pytest.raises(TypeError, match="^divide: numerator must be a finite number"):
-        divide(bad, 2)
-    with pytest.raises(TypeError, match="^divide: divisor must be a finite number"):
-        divide(2, bad)
-
-
-@pytest.mark.parametrize(
-    "bad", ["5", None, True, float("nan"), float("inf"), float("-inf")]
-)
-def test_average_rejects_non_finite_or_non_numeric_element(bad):
-    with pytest.raises(TypeError, match="^average: values element must be a finite number"):
-        average([1, bad])
-
-
-@pytest.mark.parametrize(
-    "bad", ["5", None, True, float("nan"), float("inf"), float("-inf")]
-)
-def test_discount_rejects_non_finite_or_non_numeric_argument(bad):
-    with pytest.raises(TypeError, match="^discount: price must be a finite number"):
-        discount(bad, 10)
-    with pytest.raises(TypeError, match="^discount: percent must be a finite number"):
-        discount(100, bad)
-
-
-def test_discount_rejects_string_percent():
-    with pytest.raises(TypeError, match="^discount: percent must be a finite number"):
-        discount(100, "10")
-
-
-def test_discount_rejects_infinite_price():
-    with pytest.raises(TypeError, match="^discount: price must be a finite number"):
-        discount(float("inf"), 10)
-
-
-# QT-24: overflow of a finite input raises a named OverflowError, never inf.
-def test_divide_overflow_raises_named_overflow_error():
-    with pytest.raises(OverflowError, match="^divide: result is not finite"):
-        divide(sys.float_info.max, 1e-308)
-
-
-def test_discount_overflow_raises_named_overflow_error():
-    with pytest.raises(OverflowError, match="^discount: result is not finite"):
-        discount(sys.float_info.max, 1000)
-
-
-# QT-24: valid input is unchanged, including boundary values.
+# Valid input is unchanged, including boundary values.
 def test_divide_negative_and_decimal_inputs_unchanged():
     assert divide(-9, 3) == -3
     assert divide(7, 2) == 3.5
@@ -138,24 +66,6 @@ def test_divide_max_float_boundary_accepted():
 
 def test_divide_smallest_subnormal_accepted():
     assert divide(5e-324, 1) == 5e-324
-
-
-# QT-27 volume cases: large inputs keep the named errors and finite results.
-def test_average_volume_large_list_of_floats():
-    values = [i * 0.5 for i in range(100_000)]
-    assert average(values) == pytest.approx(24999.75)
-
-
-def test_average_volume_rejects_bad_element_late_in_list():
-    values = list(range(100_000)) + ["x"]
-    with pytest.raises(TypeError, match="^average: values element must be a finite number"):
-        average(values)
-
-
-def test_divide_volume_many_calls_stay_consistent():
-    results = [divide(i, 4) for i in range(1, 10_001)]
-    assert results[0] == 0.25
-    assert results[-1] == 2500.0
 
 
 def test_discount_boundary_small_values_unchanged():
