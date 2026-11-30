@@ -20,9 +20,13 @@ def _require_finite_number(operation, name, value):
 def average(values):
     """Return the mean of a list of numbers.
 
-    An empty list returns 0. Raises TypeError if any element is not a finite
-    number.
+    An empty list returns 0. Raises TypeError if values is not a list or
+    tuple, or if any element is not a finite number.
     """
+    if not isinstance(values, (list, tuple)):
+        raise TypeError(
+            f"average: values must be a list or tuple, got {type(values).__name__}"
+        )
     if len(values) == 0:
         return 0
     for value in values:
