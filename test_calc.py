@@ -132,3 +132,32 @@ def test_divide_smallest_subnormal_accepted():
 def test_discount_boundary_small_values_unchanged():
     assert discount(0, 50) == 0
     assert discount(1, 0) == 1
+
+
+# Overflow of a finite input raises a named OverflowError, never inf.
+def test_divide_overflow_raises_named_overflow_error():
+    with pytest.raises(OverflowError, match="^divide: result is not finite"):
+        divide(sys.float_info.max, 1e-308)
+
+
+def test_discount_overflow_raises_named_overflow_error():
+    with pytest.raises(OverflowError, match="^discount: result is not finite"):
+        discount(sys.float_info.max, 1000)
+
+
+# Volume cases: large inputs keep the named errors and finite results.
+def test_average_volume_large_list_of_floats():
+    values = [i * 0.5 for i in range(100_000)]
+    assert average(values) == pytest.approx(24999.75)
+
+
+def test_average_volume_rejects_bad_element_late_in_list():
+    values = list(range(100_000)) + ["x"]
+    with pytest.raises(TypeError, match="^average: values element must be a finite number"):
+        average(values)
+
+
+def test_divide_volume_many_calls_stay_consistent():
+    results = [divide(i, 4) for i in range(1, 10_001)]
+    assert results[0] == 0.25
+    assert results[-1] == 2500.0
