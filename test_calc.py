@@ -47,6 +47,27 @@ def test_discount():
     assert discount(100, 10) == 90
 
 
+# Division by zero raises a named ZeroDivisionError.
+def test_divide_by_zero_raises_named_zero_division_error():
+    with pytest.raises(ZeroDivisionError, match="^divide: division by zero$"):
+        divide(5, 0)
+
+
+def test_divide_zero_by_zero_raises_named_zero_division_error():
+    with pytest.raises(ZeroDivisionError, match="^divide: division by zero$"):
+        divide(0, 0)
+
+
+def test_divide_by_negative_zero_raises_named_zero_division_error():
+    with pytest.raises(ZeroDivisionError, match="^divide: division by zero$"):
+        divide(5, -0.0)
+
+
+def test_divide_by_float_zero_raises_named_zero_division_error():
+    with pytest.raises(ZeroDivisionError, match="^divide: division by zero$"):
+        divide(5, 0.0)
+
+
 # Valid input is unchanged, including boundary values.
 def test_divide_negative_and_decimal_inputs_unchanged():
     assert divide(-9, 3) == -3
