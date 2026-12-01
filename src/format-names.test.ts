@@ -44,6 +44,32 @@ test("handles 1,000 names with duplicates and blanks, sorted and unique", () => 
 	assert.deepEqual(parts, sorted);
 });
 
+test("is a named export taking string[] and returning a string", () => {
+	assert.equal(typeof formatNames, "function");
+	assert.equal(typeof formatNames([]), "string");
+});
+
+test("keeps tabs and newlines as blank values", () => {
+	assert.equal(formatNames(["\t", "\n ", "Zoe"]), "Zoe");
+});
+
+test("negative: a case-sensitive sort fails the mixed-case order check", () => {
+	// A plain code-unit sort gives "Beta, Zeta, alpha"; the expected case-insensitive order is below.
+	assert.equal(formatNames(["Zeta", "alpha", "Beta"]), "alpha, Beta, Zeta");
+});
+
+test("volume: 1,000 distinct names are all kept, sorted", () => {
+	const names = Array.from({ length: 1000 }, (_, i) => `N${String(999 - i).padStart(4, "0")}`);
+	const parts = formatNames(names).split(", ");
+	assert.equal(parts.length, 1000);
+	assert.equal(parts[0], "N0000");
+	assert.equal(parts[999], "N0999");
+});
+
+test("volume: 1,000 blank values produce an empty string", () => {
+	assert.equal(formatNames(Array.from({ length: 1000 }, () => "   ")), "");
+});
+
 test("does not mutate the input array", () => {
 	const input = [" b", "a "];
 	const copy = [...input];
