@@ -29,7 +29,13 @@ test("handles 1,000 names with duplicates and blanks, sorted and unique", () => 
 		i % 3 === 0 ? "  " : ` Name${(i * 7919) % 500} `,
 	);
 	const parts = formatNames(names).split(", ");
+	const expectedDistinct = new Set(
+		names.map((n) => n.trim()).filter((n) => n !== ""),
+	);
+	assert.equal(parts.length, expectedDistinct.size);
+	assert.ok(parts.every((p) => p.length > 0));
 	assert.equal(new Set(parts).size, parts.length);
+	// Generated names contain no case-only ties, so a lowercase comparison is enough here.
 	const sorted = [...parts].sort((a, b) => {
 		const la = a.toLowerCase();
 		const lb = b.toLowerCase();

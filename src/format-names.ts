@@ -20,14 +20,16 @@ export function formatNames(names: string[]): string {
 		cleaned.push(name);
 	}
 
-	cleaned.sort((a, b) => {
-		const lowerA = a.toLowerCase();
-		const lowerB = b.toLowerCase();
-		if (lowerA !== lowerB) {
-			return lowerA < lowerB ? -1 : 1;
+	const keyed = cleaned.map((name) => ({ name, lower: name.toLowerCase() }));
+	keyed.sort((a, b) => {
+		if (a.lower !== b.lower) {
+			return a.lower < b.lower ? -1 : 1;
 		}
-		return a < b ? -1 : a > b ? 1 : 0;
+		if (a.name === b.name) {
+			return 0;
+		}
+		return a.name < b.name ? -1 : 1;
 	});
 
-	return cleaned.join(", ");
+	return keyed.map((item) => item.name).join(", ");
 }
