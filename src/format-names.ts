@@ -9,10 +9,12 @@ export function formatNames(names: string[]): string {
 		.map((name) => name.trim())
 		.filter((name) => name !== "");
 	const unique = Array.from(new Set(trimmed));
-	unique.sort((a, b) => {
-		const lowerA = a.toLowerCase();
-		const lowerB = b.toLowerCase();
-		return lowerA < lowerB ? -1 : lowerA > lowerB ? 1 : 0;
-	});
+  unique.sort((a, b) => {
+    const lowerA = a.toLowerCase();
+    const lowerB = b.toLowerCase();
+    if (lowerA !== lowerB) return lowerA < lowerB ? -1 : 1;
+    // Tie-break on the raw strings so names that differ only in case keep a stable order.
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
 	return unique.join(", ");
 }

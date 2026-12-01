@@ -10,6 +10,14 @@ test("removes duplicate names", () => {
 	assert.equal(formatNames(["Alice", "Bob", "Alice"]), "Alice, Bob");
 });
 
+test("keeps names that differ only in case as separate entries", () => {
+  assert.equal(formatNames(["alice", "Alice"]), "Alice, alice");
+});
+
+test("collapses duplicates that differ only by surrounding spaces", () => {
+  assert.equal(formatNames(["Alice", " Alice "]), "Alice");
+});
+
 test("returns an empty string for an empty list", () => {
 	assert.equal(formatNames([]), "");
 });
