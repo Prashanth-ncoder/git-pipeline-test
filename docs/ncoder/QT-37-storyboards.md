@@ -9,7 +9,7 @@ flowchart LR
   A["Shopper: checks out with subtotal over $100 / sees total with 10% off"] --> B["System: calculates total / 10% taken off subtotal"]
   B --> C["Shopper: pays the reduced total"]
   A2["Shopper: checks out with subtotal exactly $100 / sees no 10% off"] --> B2["System: no discount applied"]
-  A3["Shopper: checks out with subtotal $0 or less / sees total $0.00"] --> B3["System: rejects discount, total not negative"]
+  A3["Shopper: checks out with subtotal $0 or less / sees total $0.00"] --> B3["System: no discount, total shown as $0.00, no error"]
 ```
 
 Frames:
@@ -18,7 +18,7 @@ Frames:
 3. Shopper, enters a $0 or negative subtotal (invalid input). Sees a $0.00 total with no discount. Criteria: "Given a cart subtotal of $0 or a negative amount" (negative).
 4. Operator, a batch of 200 orders over $100. Each order gets its own 10% discount. Criteria: "Given 200 orders in a batch" (volume).
 
-Not shown: rounding to the nearest cent (see the UAT plan, scenario UAT-05).
+Rounding: the 10% amount is rounded to the nearest cent, half up (assumption, to be confirmed by the BA). Example: a $100.01 subtotal gives a $10.00 discount (10% of $100.01 is $10.001).
 
 ## QT-39: Apply $5 first-time buyer discount
 
@@ -50,14 +50,15 @@ flowchart LR
 ```
 
 Frames:
-1. First-time buyer, subtotal over $100. Sees 10% taken off first, then $5. Criteria: "Given a subtotal over $100 and a first-time buyer".
+1. First-time buyer, subtotal over $100. Sees 10% taken off the subtotal first, then $5 taken off the result. Worked example: $250.00 subtotal gives $25.00 off, then $5.00 off, total $220.00. Criteria: "Given a subtotal over $100 and a first-time buyer".
+1a. First-time buyer, subtotal of exactly $100.00. Sees no 10% discount, $5.00 off, total $95.00. Criteria: "Given a first-time buyer whose subtotal is exactly $100.00" (boundary).
 2. Shopper, no discount applies. Sees total equal to the subtotal. Criteria: "Given no discount applies".
 3. Shopper with only one discount applying. Sees only that discount taken off. Criteria: "Given only the 10% discount applies" and "Given only the $5 discount applies".
 4. Shopper, discounts would take the total below $0. Sees $0.00. Criteria: "Given the discounts would take the total below $0".
 5. Subtotal of $0 or less (invalid input). Sees $0.00. Criteria: "Given a subtotal of $0 or less".
 6. Batch of 200 orders with varied subtotals. Each total matches its own rules. Criteria: "Given 200 orders in a batch".
 
-Not shown: the existing test suite still passing (a developer check, not a screen).
+Not shown: existing automated checks still passing (a developer check, not a screen; no test command is set for this repository yet).
 
 ## Not shown (all stories)
 - Checkout screen layout and discount line items (out of scope in QT-38).
