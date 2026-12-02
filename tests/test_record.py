@@ -36,7 +36,7 @@ def test_records_are_appended_in_order(tmp_path):
     assert stages == ["Design", "Test"]
 
 
-@pytest.mark.parametrize("stage", ["", "   ", None])
+@pytest.mark.parametrize("stage", ["", "   ", "\t\n", None])
 def test_empty_stage_is_rejected(tmp_path, stage):
     path = tmp_path / "records.json"
     with pytest.raises(ValueError):
@@ -47,9 +47,10 @@ def test_empty_stage_is_rejected(tmp_path, stage):
 def test_rejected_stage_leaves_existing_record_unchanged(tmp_path):
     path = tmp_path / "records.json"
     record_stage(path, "Design", "architect", "design", "sonnet")
+    before = path.read_bytes()
     with pytest.raises(ValueError):
         record_stage(path, "", "coder", "python-tests", "haiku")
-    assert [r["stage"] for r in load_records(path)] == ["Design"]
+    assert path.read_bytes() == before
 
 
 def test_one_character_stage_is_accepted(tmp_path):
