@@ -14,10 +14,9 @@ def test_record_stage_saves_all_fields(tmp_path):
 
 def test_records_are_appended_in_order(tmp_path):
     path = tmp_path / "records.json"
-    record_stage(path, "Design", "architect", "design", "sonnet")
-    record_stage(path, "Test", "tester", "pytest", "haiku")
-    stages = [r["stage"] for r in load_records(path)]
-    assert stages == ["Design", "Test"]
+    first = record_stage(path, "Design", "architect", "design", "sonnet")
+    second = record_stage(path, "Test", "tester", "pytest", "haiku")
+    assert load_records(path) == [first, second]
 
 
 @pytest.mark.parametrize("stage", ["", "   "])
@@ -46,11 +45,12 @@ def test_load_raises_on_empty_file(tmp_path):
 
 def test_load_returns_1000_records_in_order(tmp_path):
     path = tmp_path / "records.json"
-    for i in range(1000):
-        record_stage(path, f"Stage {i}", "agent", "skill", "model")
-    stages = [r["stage"] for r in load_records(path)]
-    assert len(stages) == 1000
-    assert stages == [f"Stage {i}" for i in range(1000)]
+    records = [
+        {"stage": f"Stage {i}", "agent": "agent", "skill": "skill", "model": "model"}
+        for i in range(1000)
+    ]
+    path.write_text(json.dumps(records))
+    assert load_records(path) == records
 
 
 def test_load_does_not_change_file(tmp_path):
