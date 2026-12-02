@@ -29,6 +29,30 @@ def test_empty_stage_is_rejected(tmp_path, stage):
         record_stage(tmp_path / "records.json", stage, "a", "s", "m")
 
 
+def test_none_stage_is_rejected(tmp_path):
+    path = tmp_path / "records.json"
+    with pytest.raises(ValueError):
+        record_stage(path, None, "a", "s", "m")
+    assert not path.exists()
+
+
+def test_rejected_stage_leaves_existing_file_unchanged(tmp_path):
+    path = tmp_path / "records.json"
+    saved = record_stage(path, "Design", "architect", "design", "sonnet")
+    before = path.read_text()
+    with pytest.raises(ValueError):
+        record_stage(path, "", "a", "s", "m")
+    assert path.read_text() == before
+    assert load_records(path) == [saved]
+
+
+def test_single_character_stage_is_accepted(tmp_path):
+    path = tmp_path / "records.json"
+    record = record_stage(path, "A", "a", "s", "m")
+    assert load_records(path) == [record]
+    assert record["stage"] == "A"
+
+
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
 
