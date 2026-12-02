@@ -27,8 +27,10 @@ def test_records_are_appended_in_order(tmp_path):
 
 @pytest.mark.parametrize("stage", ["", "   "])
 def test_empty_stage_is_rejected(tmp_path, stage):
+    path = tmp_path / "records.json"
     with pytest.raises(ValueError):
-        record_stage(tmp_path / "records.json", stage, "a", "s", "m")
+        record_stage(path, stage, "a", "s", "m")
+    assert not path.exists()
 
 
 def test_none_stage_is_rejected(tmp_path):
@@ -38,12 +40,13 @@ def test_none_stage_is_rejected(tmp_path):
     assert not path.exists()
 
 
-def test_rejected_stage_leaves_existing_file_unchanged(tmp_path):
+@pytest.mark.parametrize("stage", ["", "   ", None])
+def test_rejected_stage_leaves_existing_file_unchanged(tmp_path, stage):
     path = tmp_path / "records.json"
     saved = record_stage(path, "Design", "architect", "design", "sonnet")
     before = path.read_text()
     with pytest.raises(ValueError):
-        record_stage(path, "", "a", "s", "m")
+        record_stage(path, stage, "a", "s", "m")
     assert path.read_text() == before
     assert load_records(path) == [saved]
 
@@ -68,8 +71,9 @@ def test_stage_name_is_stripped_before_saving(tmp_path):
 
 def test_missing_parent_folder_raises_and_creates_no_file(tmp_path):
     path = tmp_path / "no_such_dir" / "records.json"
-    with pytest.raises(OSError):
+    with pytest.raises(FileNotFoundError):
         record_stage(path, "Develop", "coder", "python-tests", "haiku")
+    assert not path.parent.exists()
     assert not path.exists()
 
 
