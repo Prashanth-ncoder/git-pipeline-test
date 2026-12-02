@@ -26,9 +26,11 @@ def test_empty_stage_is_rejected(tmp_path, stage):
 
 def test_rejected_stage_writes_nothing(tmp_path):
     path = tmp_path / "records.json"
+    record_stage(path, "Design", "architect", "design", "sonnet")
+    before = path.read_text()
     with pytest.raises(ValueError):
         record_stage(path, "  ", "a", "s", "m")
-    assert not path.exists()
+    assert path.read_text() == before
 
 
 def test_single_character_stage_is_accepted(tmp_path):
