@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from qa_pipeline import load_records, record_stage
@@ -69,6 +71,20 @@ def test_missing_parent_folder_raises_and_creates_no_file(tmp_path):
     with pytest.raises(OSError):
         record_stage(path, "Develop", "coder", "python-tests", "haiku")
     assert not path.exists()
+
+
+def test_load_raises_on_invalid_json(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text("not json {")
+    with pytest.raises(json.JSONDecodeError):
+        load_records(path)
+
+
+def test_load_returns_two_saved_records_in_call_order(tmp_path):
+    path = tmp_path / "records.json"
+    first = record_stage(path, "Design", "architect", "design", "sonnet")
+    second = record_stage(path, "Test", "tester", "pytest", "haiku")
+    assert load_records(path) == [first, second]
 
 
 def test_thousand_calls_keep_all_records_in_order(tmp_path):
