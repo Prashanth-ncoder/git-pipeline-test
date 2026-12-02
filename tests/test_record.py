@@ -86,6 +86,13 @@ def test_load_thousand_records_in_call_order(tmp_path):
     assert stages == [f"Stage {i}" for i in range(1000)]
 
 
+def test_load_raises_on_zero_byte_file(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_bytes(b"")
+    with pytest.raises(json.JSONDecodeError):
+        load_records(path)
+
+
 def test_load_leaves_file_bytes_unchanged(tmp_path):
     path = tmp_path / "records.json"
     record_stage(path, "Design", "architect", "design", "sonnet")
