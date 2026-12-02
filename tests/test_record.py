@@ -62,3 +62,19 @@ def test_count_raises_on_invalid_json_and_leaves_file_unchanged(tmp_path):
     with pytest.raises(json.JSONDecodeError):
         count_records(path)
     assert path.read_text() == "not json"
+
+
+def test_count_raises_same_error_as_load_records(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text("not json")
+    with pytest.raises(json.JSONDecodeError) as load_error:
+        load_records(path)
+    with pytest.raises(type(load_error.value)):
+        count_records(path)
+
+
+def test_count_records_is_exported_from_package():
+    import qa_pipeline
+
+    assert "count_records" in qa_pipeline.__all__
+    assert qa_pipeline.count_records is count_records
