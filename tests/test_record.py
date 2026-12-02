@@ -36,6 +36,14 @@ def test_single_character_stage_is_accepted(tmp_path):
     assert record["stage"] == "x"
 
 
+def test_stored_stage_is_stripped_and_other_fields_kept_as_given(tmp_path):
+    path = tmp_path / "records.json"
+    record_stage(path, "  Test  ", "Agent X", "Skill Y", "model-z")
+    assert load_records(path) == [
+        {"stage": "Test", "agent": "Agent X", "skill": "Skill Y", "model": "model-z"}
+    ]
+
+
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
 
