@@ -46,6 +46,15 @@ def test_stored_stage_is_stripped_and_other_fields_kept_as_given(tmp_path):
     ]
 
 
+def test_volume_1000_sequential_records_keep_order(tmp_path):
+    path = tmp_path / "records.json"
+    for i in range(1000):
+        record_stage(path, f"Stage {i}", "agent", "skill", "model")
+    records = load_records(path)
+    assert len(records) == 1000
+    assert [r["stage"] for r in records] == [f"Stage {i}" for i in range(1000)]
+
+
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
 
