@@ -76,3 +76,19 @@ def test_load_raises_on_invalid_json(tmp_path):
     path.write_text("{not json")
     with pytest.raises(json.JSONDecodeError):
         load_records(path)
+
+
+def test_load_thousand_records_in_call_order(tmp_path):
+    path = tmp_path / "records.json"
+    for i in range(1000):
+        record_stage(path, f"Stage {i}", "coder", "python-tests", "haiku")
+    stages = [r["stage"] for r in load_records(path)]
+    assert stages == [f"Stage {i}" for i in range(1000)]
+
+
+def test_load_leaves_file_bytes_unchanged(tmp_path):
+    path = tmp_path / "records.json"
+    record_stage(path, "Design", "architect", "design", "sonnet")
+    before = path.read_bytes()
+    load_records(path)
+    assert path.read_bytes() == before
