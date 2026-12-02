@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from qa_pipeline import record_stage, load_records
@@ -26,3 +28,34 @@ def test_empty_stage_is_rejected(tmp_path, stage):
 
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
+
+
+def test_load_raises_on_invalid_json(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text("{not json")
+    with pytest.raises(json.JSONDecodeError):
+        load_records(path)
+
+
+def test_load_raises_on_empty_file(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_bytes(b"")
+    with pytest.raises(json.JSONDecodeError):
+        load_records(path)
+
+
+def test_load_returns_1000_records_in_order(tmp_path):
+    path = tmp_path / "records.json"
+    for i in range(1000):
+        record_stage(path, f"Stage {i}", "agent", "skill", "model")
+    stages = [r["stage"] for r in load_records(path)]
+    assert len(stages) == 1000
+    assert stages == [f"Stage {i}" for i in range(1000)]
+
+
+def test_load_does_not_change_file(tmp_path):
+    path = tmp_path / "records.json"
+    record_stage(path, "Design", "architect", "design", "sonnet")
+    before = path.read_bytes()
+    load_records(path)
+    assert path.read_bytes() == before
