@@ -59,3 +59,10 @@ def test_one_character_stage_is_accepted(tmp_path):
 
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
+
+
+def test_load_raises_on_invalid_json(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text("{not json")
+    with pytest.raises(ValueError):
+        load_records(path)
