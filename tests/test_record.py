@@ -26,3 +26,16 @@ def test_empty_stage_is_rejected(tmp_path, stage):
 
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
+
+
+def test_load_returns_empty_list_when_file_holds_empty_list(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text("[]")
+    assert load_records(path) == []
+
+
+def test_load_raises_on_invalid_json(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text("not json")
+    with pytest.raises(ValueError):
+        load_records(path)
