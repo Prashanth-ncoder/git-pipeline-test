@@ -1,6 +1,6 @@
-import pytest
-
 import json
+
+import pytest
 
 from qa_pipeline import record_stage, load_records, count_records
 
