@@ -59,6 +59,13 @@ def test_one_character_stage_is_accepted(tmp_path):
     assert load_records(path)[0]["stage"] == "A"
 
 
+def test_record_stage_raises_when_parent_folder_is_missing(tmp_path):
+    path = tmp_path / "no_such_folder" / "records.json"
+    with pytest.raises(FileNotFoundError):
+        record_stage(path, "Develop", "coder", "python-tests", "haiku")
+    assert not path.exists()
+
+
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
 
