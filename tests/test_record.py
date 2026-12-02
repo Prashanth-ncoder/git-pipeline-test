@@ -24,6 +24,18 @@ def test_empty_stage_is_rejected(tmp_path, stage):
         record_stage(tmp_path / "records.json", stage, "a", "s", "m")
 
 
+def test_rejected_stage_writes_nothing(tmp_path):
+    path = tmp_path / "records.json"
+    with pytest.raises(ValueError):
+        record_stage(path, "  ", "a", "s", "m")
+    assert not path.exists()
+
+
+def test_single_character_stage_is_accepted(tmp_path):
+    record = record_stage(tmp_path / "records.json", "x", "a", "s", "m")
+    assert record["stage"] == "x"
+
+
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
 
