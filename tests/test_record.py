@@ -58,3 +58,29 @@ def test_count_records_raises_on_corrupt_json(tmp_path):
     path.write_text("{not json")
     with pytest.raises(json.JSONDecodeError):
         count_records(path)
+
+
+def test_count_records_does_not_create_file_when_missing(tmp_path):
+    path = tmp_path / "missing.json"
+    assert count_records(path) == 0
+    assert not path.exists()
+
+
+def test_count_records_leaves_file_unchanged(tmp_path):
+    path = tmp_path / "records.json"
+    record_stage(path, "Develop", "coder", "python-tests", "haiku")
+    before = path.read_text()
+    count_records(path)
+    assert path.read_text() == before
+
+
+def test_count_records_equals_len_of_load_records(tmp_path):
+    path = tmp_path / "records.json"
+    record_stage(path, "Design", "architect", "design", "sonnet")
+    assert count_records(path) == len(load_records(path))
+
+
+def test_count_records_handles_volume_of_1000(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text(json.dumps([{"stage": f"S{i}", "agent": "a", "skill": "s", "model": "m"} for i in range(1000)]))
+    assert count_records(path) == 1000
