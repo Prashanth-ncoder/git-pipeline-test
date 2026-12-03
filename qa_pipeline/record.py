@@ -1,6 +1,7 @@
 """Record which agent, skill and model were used for each stage of a story run."""
 
 import json
+import os
 from pathlib import Path
 
 
@@ -15,7 +16,9 @@ def record_stage(path, stage, agent, skill, model):
     file = Path(path)
     records = json.loads(file.read_text()) if file.exists() else []
     records.append(record)
-    file.write_text(json.dumps(records, indent=2))
+    tmp = file.with_name(file.name + ".tmp")
+    tmp.write_text(json.dumps(records, indent=2))
+    os.replace(tmp, file)
     return record
 
 
