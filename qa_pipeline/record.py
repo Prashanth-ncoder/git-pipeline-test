@@ -1,6 +1,8 @@
 """Record which agent, skill and model were used for each stage of a story run."""
 
 import json
+import os
+import tempfile
 from pathlib import Path
 
 
@@ -9,16 +11,18 @@ def pick_approved_version(name, versions, approved):
 
     versions lists the version numbers in the order they were saved; approved is
     the set of version numbers with a recorded approval. The newest approved
-    version is used, and every version saved after it is blocked. Raises
-    LookupError naming name when no version is approved, so nothing falls back
-    silently.
+    version is chosen, and every version saved after it is blocked. Raises
+    LookupError naming name and the unapproved versions when no version is
+    approved, so the run refuses instead of guessing.
     """
     chosen_index = None
     for index, version in enumerate(versions):
         if version in approved:
             chosen_index = index
     if chosen_index is None:
-        raise LookupError(f"no approved version of {name}; saved versions {list(versions)} are all unapproved")
+        raise LookupError(
+            f"no approved version of {name}; unapproved versions {list(versions)}"
+        )
     return versions[chosen_index], list(versions[chosen_index + 1 :])
 
 
@@ -39,8 +43,21 @@ def record_stage(path, stage, agent, skill, model, *, version=None, blocked=None
     file = Path(path)
     records = json.loads(file.read_text()) if file.exists() else []
     records.append(record)
-    file.write_text(json.dumps(records, indent=2))
+    _write_atomic(file, json.dumps(records, indent=2))
     return record
+
+
+def _write_atomic(file, text):
+    """Write text to file through a temp file and os.replace, so a crash cannot truncate it."""
+    fd, tmp = tempfile.mkstemp(dir=str(file.parent), prefix=file.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as handle:
+            handle.write(text)
+        os.replace(tmp, file)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
 
 
 def load_records(path):

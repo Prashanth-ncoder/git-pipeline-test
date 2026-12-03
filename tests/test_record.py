@@ -29,8 +29,34 @@ def test_load_returns_empty_list_when_no_file(tmp_path):
 
 
 def test_unapproved_only_version_is_refused_by_name():
-    with pytest.raises(LookupError, match="coder"):
+    with pytest.raises(LookupError, match="coder.*unapproved versions \\[1, 2\\]"):
         pick_approved_version("coder", [1, 2], approved=set())
+
+
+def test_empty_version_list_is_refused():
+    with pytest.raises(LookupError):
+        pick_approved_version("coder", [], approved={1})
+
+
+@pytest.mark.parametrize(
+    "versions, approved, chosen, blocked",
+    [
+        ([1, 2, 3], {1, 2}, 2, [3]),
+        ([1, 2], {5}, None, None),
+    ],
+)
+def test_newest_approved_wins_and_unknown_approvals_are_ignored(versions, approved, chosen, blocked):
+    if chosen is None:
+        with pytest.raises(LookupError):
+            pick_approved_version("coder", versions, approved)
+    else:
+        assert pick_approved_version("coder", versions, approved) == (chosen, blocked)
+
+
+def test_record_without_optional_fields_has_no_version_keys(tmp_path):
+    record = record_stage(tmp_path / "records.json", "Test", "tester", "pytest", "haiku")
+    assert "version" not in record
+    assert "blocked" not in record
 
 
 def test_unapproved_edit_falls_back_to_previous_approved_version():
