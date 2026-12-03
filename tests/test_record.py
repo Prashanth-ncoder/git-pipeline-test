@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from qa_pipeline import record_stage, load_records, count_records
@@ -43,3 +45,16 @@ def test_count_records_accepts_str_path(tmp_path):
     path = tmp_path / "records.json"
     record_stage(path, "Develop", "coder", "python-tests", "haiku")
     assert count_records(str(path)) == 1
+
+
+def test_count_records_returns_zero_for_empty_list(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text("[]")
+    assert count_records(path) == 0
+
+
+def test_count_records_raises_on_corrupt_json(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text("{not json")
+    with pytest.raises(json.JSONDecodeError):
+        count_records(path)
