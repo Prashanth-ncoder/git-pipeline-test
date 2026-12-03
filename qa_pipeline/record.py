@@ -23,3 +23,11 @@ def load_records(path):
     """Return the list of stage records saved at path, or an empty list if none."""
     file = Path(path)
     return json.loads(file.read_text()) if file.exists() else []
+
+
+def count_records(path):
+    """Return how many stage records are saved at path, or 0 if none.
+
+    Raises the same error as load_records if the file holds invalid JSON.
+    """
+    return len(load_records(path))
