@@ -59,6 +59,51 @@ def test_record_without_optional_fields_has_no_version_keys(tmp_path):
     assert "blocked" not in record
 
 
+def test_approval_on_a_later_version_does_not_unblock_an_earlier_unapproved_one():
+    # Version 3 approved, version 2 not: version 3 is the newest approved, so 3 is chosen.
+    chosen, blocked = pick_approved_version("skill", [1, 2, 3], approved={3})
+    assert chosen == 3
+    assert blocked == []
+
+
+def test_refusal_error_names_the_agent_for_skills_too():
+    with pytest.raises(LookupError, match="skill"):
+        pick_approved_version("skill", [4], approved=set())
+
+
+def test_volume_of_stage_records_round_trips_in_order(tmp_path):
+    path = tmp_path / "records.json"
+    for index in range(500):
+        record_stage(path, f"Stage {index}", "coder", "python-tests", "haiku", version=index + 1)
+    records = load_records(path)
+    assert len(records) == 500
+    assert records[0]["stage"] == "Stage 0"
+    assert records[-1]["stage"] == "Stage 499"
+    assert [r["version"] for r in records] == list(range(1, 501))
+
+
+def test_volume_of_versions_picks_newest_approved_and_blocks_the_rest():
+    versions = list(range(1, 1001))
+    chosen, blocked = pick_approved_version("coder", versions, approved={10, 500, 999})
+    assert chosen == 999
+    assert blocked == [1000]
+
+
+def test_failed_write_leaves_existing_records_intact(tmp_path, monkeypatch):
+    path = tmp_path / "records.json"
+    record_stage(path, "Develop", "coder", "python-tests", "haiku")
+    before = load_records(path)
+
+    def boom(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("qa_pipeline.record.os.replace", boom)
+    with pytest.raises(OSError):
+        record_stage(path, "Test", "tester", "pytest", "haiku")
+    assert load_records(path) == before
+    assert not list(tmp_path.glob("records.json.*.tmp"))
+
+
 def test_unapproved_edit_falls_back_to_previous_approved_version():
     chosen, blocked = pick_approved_version("coder", [1, 2], approved={1})
     assert chosen == 1
