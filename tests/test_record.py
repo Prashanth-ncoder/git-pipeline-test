@@ -1,6 +1,6 @@
 import pytest
 
-from qa_pipeline import record_stage, load_records
+from qa_pipeline import record_stage, load_records, count_records
 
 
 def test_record_stage_saves_all_fields(tmp_path):
@@ -26,3 +26,20 @@ def test_empty_stage_is_rejected(tmp_path, stage):
 
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
+
+
+def test_count_records_returns_zero_when_no_file(tmp_path):
+    assert count_records(tmp_path / "missing.json") == 0
+
+
+def test_count_records_matches_number_of_saved_records(tmp_path):
+    path = tmp_path / "records.json"
+    record_stage(path, "Design", "architect", "design", "sonnet")
+    record_stage(path, "Test", "tester", "pytest", "haiku")
+    assert count_records(path) == 2
+
+
+def test_count_records_accepts_str_path(tmp_path):
+    path = tmp_path / "records.json"
+    record_stage(path, "Develop", "coder", "python-tests", "haiku")
+    assert count_records(str(path)) == 1
