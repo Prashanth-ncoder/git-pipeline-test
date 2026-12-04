@@ -17,17 +17,28 @@ def _load(file):
 
 
 def _save(file, questions):
-    """Write the list to a temp file in the same folder, then replace the target atomically."""
+    """Write the list to a temp file in the same folder, then replace the target atomically.
+
+    The temp file is removed if the write fails, so no partial copy is left behind.
+    """
+    data = json.dumps(questions, indent=2)
     fd, tmp_name = tempfile.mkstemp(dir=file.parent, prefix=file.name, suffix=".tmp")
-    with os.fdopen(fd, "w") as tmp:
-        tmp.write(json.dumps(questions, indent=2))
-    os.replace(tmp_name, file)
+    try:
+        with os.fdopen(fd, "w") as tmp:
+            tmp.write(data)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        os.replace(tmp_name, file)
+    except BaseException:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
 
 
 def _user():
     try:
         return getpass.getuser()
-    except OSError:
+    except (OSError, KeyError):
         return "unknown"
 
 

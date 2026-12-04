@@ -33,7 +33,7 @@ flowchart LR
 ```
 
 Frames:
-1. **Person who answers** does: calls `answer_question(path, question_id, "yes")` on a waiting question. Sees: `answer` = "yes", `user`, `answered_at` (UTC), `status` = `answered`. Criterion: QT-76 criterion 1.
+1. **Person who answers** does: calls `answer_question(path, question_id, "yes")` on a waiting question. Sees: `answer` = "yes", `answered_by`, `answered_at` (UTC), `status` = `answered`. Criterion: QT-76 criterion 1.
 2. **Person who answers** does: submits an empty answer. Sees: ValueError, question stays `waiting`. Criterion: QT-76 criterion 2 (negative).
 3. **Person who answers** does: submits a whitespace-only answer. Sees: ValueError, entry unchanged. Criterion: QT-76 criterion 3 (negative).
 4. **Person who answers** does: submits an unknown `question_id`. Sees: ValueError. Criterion: QT-76 criterion 4 (negative; assumed, see brief open questions).
