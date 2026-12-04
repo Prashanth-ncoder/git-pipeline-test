@@ -36,6 +36,34 @@ def test_three_questions_keep_order_and_ids(tmp_path):
     assert len({q["question_id"] for q in saved}) == 3
 
 
+def test_volume_of_questions_keeps_order_and_unique_ids(tmp_path):
+    path = tmp_path / "questions.json"
+    count = 500
+    asked = [ask_question(path, "Develop", f"Q{i}?", {"n": i}) for i in range(count)]
+    saved = json.loads(path.read_text())
+    assert len(saved) == count
+    assert [q["fields"]["n"] for q in saved] == list(range(count))
+    assert len({q["question_id"] for q in saved}) == count
+    assert all(q["status"] == "waiting" for q in saved)
+    assert saved[-1]["question_id"] == asked[-1]["question_id"]
+
+
+def test_answer_question_on_missing_file_raises(tmp_path):
+    with pytest.raises(ValueError):
+        answer_question(tmp_path / "missing.json", "any-id", "yes")
+    assert not (tmp_path / "missing.json").exists()
+
+
+def test_answer_question_unknown_id_leaves_file_unchanged(tmp_path):
+    path = tmp_path / "questions.json"
+    asked = ask_question(path, "Develop", "text", {})
+    before = path.read_text()
+    with pytest.raises(ValueError):
+        answer_question(path, "no-such-id", "yes")
+    assert path.read_text() == before
+    assert json.loads(path.read_text())[0]["question_id"] == asked["question_id"]
+
+
 def test_ask_question_accepts_empty_fields(tmp_path):
     path = tmp_path / "questions.json"
     entry = ask_question(path, "Develop", "No fields", {})
