@@ -1,10 +1,13 @@
 """Save structured questions from a story run, so a run that needs a person can pause on one."""
 
+import getpass
 import json
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 WAITING = "waiting"
+ANSWERED = "answered"
 
 
 def _load(file):
@@ -30,3 +33,27 @@ def ask_question(path, stage, text, fields):
     questions.append(entry)
     file.write_text(json.dumps(questions, indent=2))
     return entry
+
+
+def answer_question(path, question_id, answer):
+    """Record an answer to a waiting question and return the updated entry.
+
+    Records the answer, the user (from getpass.getuser()) and the UTC time in ISO 8601.
+    Raises ValueError if the answer is empty, the question_id is unknown, or the
+    question has already been answered.
+    """
+    if not answer or not str(answer).strip():
+        raise ValueError("answer must not be empty")
+    file = Path(path)
+    questions = _load(file)
+    for entry in questions:
+        if entry["question_id"] == question_id:
+            if entry["status"] != WAITING:
+                raise ValueError(f"question {question_id} has already been answered")
+            entry["answer"] = answer
+            entry["answered_by"] = getpass.getuser()
+            entry["answered_at"] = datetime.now(timezone.utc).isoformat()
+            entry["status"] = ANSWERED
+            file.write_text(json.dumps(questions, indent=2))
+            return entry
+    raise ValueError(f"unknown question_id {question_id}")
