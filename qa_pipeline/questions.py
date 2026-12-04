@@ -2,6 +2,8 @@
 
 import getpass
 import json
+import os
+import tempfile
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,6 +14,21 @@ ANSWERED = "answered"
 
 def _load(file):
     return json.loads(file.read_text()) if file.exists() else []
+
+
+def _save(file, questions):
+    """Write the list to a temp file in the same folder, then replace the target atomically."""
+    fd, tmp_name = tempfile.mkstemp(dir=file.parent, prefix=file.name, suffix=".tmp")
+    with os.fdopen(fd, "w") as tmp:
+        tmp.write(json.dumps(questions, indent=2))
+    os.replace(tmp_name, file)
+
+
+def _user():
+    try:
+        return getpass.getuser()
+    except OSError:
+        return "unknown"
 
 
 def ask_question(path, stage, text, fields):
@@ -31,7 +48,7 @@ def ask_question(path, stage, text, fields):
     file = Path(path)
     questions = _load(file)
     questions.append(entry)
-    file.write_text(json.dumps(questions, indent=2))
+    _save(file, questions)
     return entry
 
 
@@ -51,9 +68,9 @@ def answer_question(path, question_id, answer):
             if entry["status"] != WAITING:
                 raise ValueError(f"question {question_id} has already been answered")
             entry["answer"] = answer
-            entry["answered_by"] = getpass.getuser()
+            entry["answered_by"] = _user()
             entry["answered_at"] = datetime.now(timezone.utc).isoformat()
             entry["status"] = ANSWERED
-            file.write_text(json.dumps(questions, indent=2))
+            _save(file, questions)
             return entry
     raise ValueError(f"unknown question_id {question_id}")

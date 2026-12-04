@@ -27,6 +27,15 @@ def test_ask_question_appends_after_existing_entries(tmp_path):
     assert len(saved) == 2
 
 
+def test_three_questions_keep_order_and_ids(tmp_path):
+    path = tmp_path / "questions.json"
+    asked = [ask_question(path, stage, f"Q{i}?", {}) for i, stage in enumerate(["Design", "Develop", "Test"])]
+    saved = json.loads(path.read_text())
+    assert [q["stage"] for q in saved] == ["Design", "Develop", "Test"]
+    assert [q["question_id"] for q in saved] == [q["question_id"] for q in asked]
+    assert len({q["question_id"] for q in saved}) == 3
+
+
 def test_ask_question_accepts_empty_fields(tmp_path):
     path = tmp_path / "questions.json"
     entry = ask_question(path, "Develop", "No fields", {})
@@ -69,7 +78,11 @@ def test_answer_question_rejects_empty_answer(tmp_path, answer):
     asked = ask_question(path, "Develop", "text", {})
     with pytest.raises(ValueError):
         answer_question(path, asked["question_id"], answer)
-    assert json.loads(path.read_text())[0]["status"] == "waiting"
+    saved = json.loads(path.read_text())[0]
+    assert saved["status"] == "waiting"
+    assert "answer" not in saved
+    assert "answered_by" not in saved
+    assert "answered_at" not in saved
 
 
 def test_answer_question_rejects_unknown_id(tmp_path):
