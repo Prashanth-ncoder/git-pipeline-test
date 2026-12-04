@@ -127,3 +127,54 @@ def test_answer_question_refuses_second_answer(tmp_path):
     with pytest.raises(ValueError):
         answer_question(path, asked["question_id"], "second")
     assert json.loads(path.read_text())[0]["answer"] == "first"
+
+
+def test_answer_question_keeps_stage_text_and_fields(tmp_path):
+    path = tmp_path / "questions.json"
+    asked = ask_question(path, "Design", "Which branch?", {"branch": "main"})
+    answer_question(path, asked["question_id"], "main")
+    saved = json.loads(path.read_text())[0]
+    assert saved["stage"] == "Design"
+    assert saved["text"] == "Which branch?"
+    assert saved["fields"] == {"branch": "main"}
+
+
+def test_volume_of_answers_marks_each_entry_answered_once(tmp_path):
+    path = tmp_path / "questions.json"
+    count = 200
+    asked = [ask_question(path, "Develop", f"Q{i}?", {}) for i in range(count)]
+    for i, q in enumerate(asked):
+        answer_question(path, q["question_id"], f"a{i}")
+    saved = json.loads(path.read_text())
+    assert len(saved) == count
+    assert all(q["status"] == "answered" for q in saved)
+    assert [q["answer"] for q in saved] == [f"a{i}" for i in range(count)]
+    with pytest.raises(ValueError):
+        answer_question(path, asked[0]["question_id"], "again")
+
+
+def test_failed_save_leaves_no_temp_file_and_no_partial_write(tmp_path, monkeypatch):
+    path = tmp_path / "questions.json"
+    asked = ask_question(path, "Develop", "text", {})
+    before = path.read_text()
+
+    def boom(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("qa_pipeline.questions.os.replace", boom)
+    with pytest.raises(OSError):
+        answer_question(path, asked["question_id"], "yes")
+    assert path.read_text() == before
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_answer_question_falls_back_to_unknown_user(tmp_path, monkeypatch):
+    path = tmp_path / "questions.json"
+    asked = ask_question(path, "Develop", "text", {})
+
+    def no_user():
+        raise KeyError("no login name")
+
+    monkeypatch.setattr("qa_pipeline.questions.getpass.getuser", no_user)
+    answered = answer_question(path, asked["question_id"], "yes")
+    assert answered["answered_by"] == "unknown"
