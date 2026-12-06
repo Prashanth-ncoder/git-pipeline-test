@@ -23,3 +23,11 @@ def load_records(path):
     """Return the list of stage records saved at path, or an empty list if none."""
     file = Path(path)
     return json.loads(file.read_text()) if file.exists() else []
+
+
+def records_for_stage(path, stage):
+    """Return the records saved at path whose stage equals the given name.
+
+    The match is exact and case-sensitive; saved order is kept.
+    """
+    return [r for r in load_records(path) if r.get("stage") == stage]
