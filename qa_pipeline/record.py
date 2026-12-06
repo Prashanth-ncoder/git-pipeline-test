@@ -13,7 +13,7 @@ def record_stage(path, stage, agent, skill, model):
         raise ValueError("stage name must not be empty")
     record = {"stage": stage.strip(), "agent": agent, "skill": skill, "model": model}
     file = Path(path)
-    records = json.loads(file.read_text()) if file.exists() else []
+    records = _read_records(file)
     records.append(record)
     file.write_text(json.dumps(records, indent=2))
     return record
@@ -21,5 +21,8 @@ def record_stage(path, stage, agent, skill, model):
 
 def load_records(path):
     """Return the list of stage records saved at path, or an empty list if none."""
-    file = Path(path)
+    return _read_records(Path(path))
+
+
+def _read_records(file):
     return json.loads(file.read_text()) if file.exists() else []
