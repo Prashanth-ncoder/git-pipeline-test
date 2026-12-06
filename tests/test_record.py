@@ -33,3 +33,9 @@ def test_rejected_empty_stage_writes_nothing(tmp_path):
     with pytest.raises(ValueError):
         record_stage(path, "", "a", "s", "m")
     assert not path.exists()
+
+
+def test_load_returns_records_from_existing_file(tmp_path):
+    path = tmp_path / "records.json"
+    path.write_text('[{"stage": "Plan", "agent": "a", "skill": "s", "model": "m"}]')
+    assert load_records(str(path)) == [{"stage": "Plan", "agent": "a", "skill": "s", "model": "m"}]
