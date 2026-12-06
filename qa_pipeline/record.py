@@ -15,6 +15,7 @@ def record_stage(path, stage, agent, skill, model):
     file = Path(path)
     records = _read_records(file)
     records.append(record)
+    file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps(records, indent=2))
     return record
 
@@ -25,4 +26,19 @@ def load_records(path):
 
 
 def _read_records(file):
-    return json.loads(file.read_text()) if file.exists() else []
+    """Read the record list from file; missing or blank file gives an empty list.
+
+    Raises ValueError if the file holds invalid JSON or JSON that is not a list.
+    """
+    if not file.exists():
+        return []
+    text = file.read_text()
+    if not text.strip():
+        return []
+    try:
+        records = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{file} does not contain valid JSON: {exc}") from exc
+    if not isinstance(records, list):
+        raise ValueError(f"{file} must contain a JSON list of records")
+    return records
