@@ -1,6 +1,6 @@
 import pytest
 
-from qa_pipeline import record_stage, load_records, records_for_stage
+from qa_pipeline import load_records, record_stage, records_for_stage
 
 
 def test_record_stage_saves_all_fields(tmp_path):
