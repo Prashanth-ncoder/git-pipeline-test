@@ -35,3 +35,12 @@ def test_none_model_is_counted_but_not_listed(tmp_path):
     assert result["total"] == 2
     assert result["by_stage"] == {"develop": 1, "review": 1}
     assert result["models"] == ["m1"]
+
+
+def test_record_without_model_key_is_counted_but_not_listed(tmp_path):
+    path = tmp_path / "r.json"
+    path.write_text('[{"stage": "develop"}, {"stage": "develop", "model": "m1"}]')
+    result = summarize_stages(path)
+    assert result["total"] == 2
+    assert result["by_stage"] == {"develop": 2}
+    assert result["models"] == ["m1"]
