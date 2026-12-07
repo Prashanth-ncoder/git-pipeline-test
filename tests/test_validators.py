@@ -5,7 +5,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from utils.validators import is_valid_email, is_valid_phone  # noqa: E402
+from utils.validators import is_valid_email, is_valid_phone
 
 
 def _phone(*groups, sep="-", plus=False):
