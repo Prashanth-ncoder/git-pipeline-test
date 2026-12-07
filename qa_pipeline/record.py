@@ -23,3 +23,11 @@ def load_records(path):
     """Return the list of stage records saved at path, or an empty list if none."""
     file = Path(path)
     return json.loads(file.read_text()) if file.exists() else []
+
+
+def stage_order(path):
+    """Return stage names saved at path in the order each first appears, without repeats."""
+    seen = {}
+    for record in load_records(path):
+        seen.setdefault(record["stage"], None)
+    return list(seen)
