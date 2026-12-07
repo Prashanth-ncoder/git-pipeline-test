@@ -3,6 +3,7 @@
 import re
 from typing import Any
 
+# 10 digits, first digit 6-9 (Indian mobile numbers), after prefix removal.
 _PHONE_RE = re.compile(r"[6-9][0-9]{9}")
 
 
