@@ -23,3 +23,18 @@ def load_records(path):
     """Return the list of stage records saved at path, or an empty list if none."""
     file = Path(path)
     return json.loads(file.read_text()) if file.exists() else []
+
+
+def latest_for_stage(path, stage):
+    """Return the last record whose stage matches, or None if there is none.
+
+    Matching ignores case and leading/trailing spaces. Raises ValueError if
+    stage is empty or only whitespace.
+    """
+    if not stage or not stage.strip():
+        raise ValueError("stage must not be empty")
+    wanted = stage.strip().casefold()
+    for record in reversed(load_records(path)):
+        if str(record.get("stage", "")).strip().casefold() == wanted:
+            return record
+    return None
