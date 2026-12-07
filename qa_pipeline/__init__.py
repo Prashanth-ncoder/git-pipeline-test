@@ -1,3 +1,3 @@
-from .record import record_stage, load_records
+from .record import draft_defect, load_records, record_stage
 
-__all__ = ["record_stage", "load_records"]
+__all__ = ["draft_defect", "load_records", "record_stage"]
