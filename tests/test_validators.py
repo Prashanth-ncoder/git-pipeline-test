@@ -69,3 +69,13 @@ def test_invalid_phone_returns_false(value):
 @pytest.mark.parametrize("value", [None, "", 123])
 def test_none_empty_or_non_string_returns_false(func, value):
     assert func(value) is False
+
+
+def test_email_with_trailing_newline_or_leading_dot_is_rejected():
+    assert is_valid_email("user@example.com\n") is False
+    assert is_valid_email(".user@example.com") is False
+    assert is_valid_email("a" * 300 + "@example.com") is False
+
+
+def test_phone_with_non_ascii_digits_is_rejected():
+    assert is_valid_phone("+" + "\u0660" * 10) is False

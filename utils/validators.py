@@ -7,11 +7,11 @@ _EMAIL_RE = re.compile(
     r"@"
     r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
     r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*"
-    r"\.[A-Za-z]{2,}$"
+    r"\.[A-Za-z]{2,}\Z"
 )
 
 # Optional "+" country code, then digits grouped by spaces, dashes, dots or parentheses.
-_PHONE_CHARS_RE = re.compile(r"^\+?[\d\s().-]+$")
+_PHONE_CHARS_RE = re.compile(r"^\+?[0-9 ().-]+\Z")
 
 
 def is_valid_email(value):
@@ -41,7 +41,7 @@ def is_valid_phone(value):
         return False
     if value.count("(") != value.count(")"):
         return False
-    digits = [c for c in value if c.isdigit()]
+    digits = [c for c in value if c in "0123456789"]
     if not 7 <= len(digits) <= 15:
         return False
     return value.startswith("+") or any(c in " ().-" for c in value)
