@@ -14,9 +14,12 @@ def test_even_numbers_are_not_odd(n):
 
 
 def test_spec_examples():
+    # AC-1: is_odd(3) is True, is_odd(4) is False
     assert is_odd(3) is True
     assert is_odd(4) is False
+    # AC-2: is_odd(0) is False, negative odd numbers work
     assert is_odd(0) is False
+    assert is_odd(-3) is True
 
 
 def test_large_integers():
