@@ -16,7 +16,23 @@ def test_bmi_category(value, expected):
     assert bmi_category(value) == expected
 
 
-@pytest.mark.parametrize("height", [0, -1.75])
-def test_bmi_rejects_non_positive_height(height):
+@pytest.mark.parametrize("height", [0, -1.75, float("nan"), float("inf")])
+def test_bmi_rejects_invalid_height(height):
     with pytest.raises(ValueError):
         bmi(70, height)
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        (18.49, "underweight"),
+        (18.5, "normal"),
+        (24.99, "normal"),
+        (25, "overweight"),
+        (29.99, "overweight"),
+        (30, "obese"),
+    ],
+    ids=["below-18.5", "at-18.5", "below-25", "at-25", "below-30", "at-30"],
+)
+def test_bmi_category_boundaries(value, expected):
+    assert bmi_category(value) == expected
