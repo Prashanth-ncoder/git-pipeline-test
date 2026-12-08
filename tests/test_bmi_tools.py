@@ -22,6 +22,11 @@ def test_bmi_rejects_invalid_height(height):
         bmi(70, height)
 
 
+def test_bmi_category_rejects_nan():
+    with pytest.raises(ValueError):
+        bmi_category(float("nan"))
+
+
 @pytest.mark.parametrize(
     "value,expected",
     [
