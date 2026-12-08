@@ -24,3 +24,13 @@ def test_count_vowels_is_case_insensitive():
 )
 def test_has_vowel_examples(text, expected):
     assert has_vowel(text) is expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["İ", "é", "ÉTÉ", "y", "Y"],
+    ids=["dotted-capital-i", "e-acute", "e-acute-upper", "y-lower", "y-upper"],
+)
+def test_non_ascii_and_y_are_not_vowels(text):
+    assert count_vowels(text) == 0
+    assert has_vowel(text) is False
