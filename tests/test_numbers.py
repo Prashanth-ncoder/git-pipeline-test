@@ -26,4 +26,4 @@ def test_large_integers():
 
 
 def test_volume_matches_parity_over_range():
-    assert all(is_odd(n) is (n % 2 == 1) for n in range(-5000, 5001))
+    assert all(is_odd(n) is bool(n & 1) for n in range(-5000, 5001))
