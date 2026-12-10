@@ -42,3 +42,8 @@ def _read_records(file):
     if not isinstance(records, list):
         raise ValueError(f"{file} must contain a JSON list of records")
     return records
+
+
+def count_records(path):
+    """Return how many stage records are saved at path, or 0 if the file does not exist."""
+    return len(_read_records(Path(path)))

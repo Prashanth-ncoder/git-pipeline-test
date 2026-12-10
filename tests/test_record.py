@@ -1,6 +1,6 @@
 import pytest
 
-from qa_pipeline import record_stage, load_records
+from qa_pipeline import record_stage, load_records, count_records
 
 
 def test_record_stage_saves_all_fields(tmp_path):
@@ -39,3 +39,14 @@ def test_load_returns_records_from_existing_file(tmp_path):
     path = tmp_path / "records.json"
     path.write_text('[{"stage": "Plan", "agent": "a", "skill": "s", "model": "m"}]')
     assert load_records(str(path)) == [{"stage": "Plan", "agent": "a", "skill": "s", "model": "m"}]
+
+
+def test_count_records_returns_saved_count(tmp_path):
+    path = tmp_path / "records.json"
+    record_stage(path, "Design", "architect", "design", "sonnet")
+    record_stage(path, "Test", "tester", "pytest", "haiku")
+    assert count_records(path) == 2
+
+
+def test_count_records_is_zero_when_no_file(tmp_path):
+    assert count_records(tmp_path / "missing.json") == 0
