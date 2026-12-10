@@ -27,3 +27,5 @@ print(record)  # {'stage': 'Develop', 'agent': 'coder', 'skill': 'python-tests',
 for item in load_records("runs/records.json"):
     print(item["stage"], item["agent"], item["skill"], item["model"])
 ```
+
+Running tests: `cd /workspace/git-pipeline-test && python3 -m pytest -q tests`

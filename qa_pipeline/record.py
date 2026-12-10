@@ -20,6 +20,7 @@ def record_stage(path, stage, agent, skill, model):
     return record
 
 
+# Read the stage records saved at path; returns [] when the file does not exist.
 def load_records(path):
     """Return the list of stage records saved at path, or an empty list if none."""
     return _read_records(Path(path))
