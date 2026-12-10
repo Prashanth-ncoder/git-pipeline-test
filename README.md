@@ -13,3 +13,16 @@ From the repo root, run `pytest` (testpaths is set to `tests`). Use `pytest -q t
 ## Contributing
 
 Create a branch, make your change with tests, run `python -m pytest -q tests`, and open a pull request against `main`.
+
+## Usage
+
+Record a stage with `record_stage` and read the saved list back with `load_records`:
+
+```python
+from qa_pipeline.record import load_records, record_stage
+
+path = "runs/stages.json"
+record_stage(path, "build", agent="ncoder", skill="stack-validate", model="example-model")
+for rec in load_records(path):
+    print(rec["stage"], rec["agent"], rec["skill"], rec["model"])
+```
