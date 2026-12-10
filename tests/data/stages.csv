@@ -1,0 +1,6 @@
+stage,agent,skill,model
+plan,planner,story-plan,haiku-5.5
+build,coder,write-code,haiku-5.5
+test,tester,run-pytest,haiku-5.5
+review,reviewer,code-review,sonnet-5.5
+release,releaser,open-pr,haiku-5.5
