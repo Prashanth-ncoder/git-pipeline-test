@@ -1,23 +1,47 @@
 """Record which agent, skill and model were used for each stage of a story run."""
 
 import json
+import os
+import tempfile
 from pathlib import Path
 
 
 def record_stage(path, stage, agent, skill, model):
     """Append one stage record to a JSON list file and return the new record.
 
-    Raises ValueError if stage is empty or only whitespace.
+    Raises ValueError if stage, agent, skill or model is empty or only whitespace.
+    The file is replaced atomically, so a failed write leaves the old file intact.
     """
     if not stage or not stage.strip():
         raise ValueError("stage name must not be empty")
-    record = {"stage": stage.strip(), "agent": agent, "skill": skill, "model": model}
+    for label, value in (("agent", agent), ("skill", skill), ("model", model)):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("%s must be a non-empty string" % label)
+    record = {
+        "stage": stage.strip(),
+        "agent": agent.strip(),
+        "skill": skill.strip(),
+        "model": model.strip(),
+    }
     file = Path(path)
     records = _read_records(file)
     records.append(record)
     file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(json.dumps(records, indent=2))
+    _write_atomic(file, json.dumps(records, indent=2))
     return record
+
+
+def _write_atomic(file, text):
+    """Write text to a temp file in the same folder, then move it over file."""
+    fd, tmp_name = tempfile.mkstemp(dir=str(file.parent), prefix=file.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as handle:
+            handle.write(text)
+        os.replace(tmp_name, file)
+    except BaseException:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
 
 
 def load_records(path):
