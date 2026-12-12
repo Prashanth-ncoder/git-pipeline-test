@@ -7,9 +7,11 @@ from pathlib import Path
 def record_stage(path, stage, agent, skill, model):
     """Append one stage record to a JSON list file and return the new record.
 
-    Raises ValueError if stage is empty or only whitespace.
+    Raises ValueError if stage is not a string, or is empty or only whitespace.
     """
-    if not stage or not stage.strip():
+    if not isinstance(stage, str):
+        raise ValueError("stage name must be a string")
+    if not stage.strip():
         raise ValueError("stage name must not be empty")
     record = {"stage": stage.strip(), "agent": agent, "skill": skill, "model": model}
     file = Path(path)

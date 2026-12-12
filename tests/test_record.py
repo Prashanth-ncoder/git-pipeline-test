@@ -24,6 +24,12 @@ def test_empty_stage_is_rejected(tmp_path, stage):
         record_stage(tmp_path / "records.json", stage, "a", "s", "m")
 
 
+@pytest.mark.parametrize("stage", [123, 4.5, ["x"]])
+def test_non_string_stage_raises_value_error(tmp_path, stage):
+    with pytest.raises(ValueError, match="must be a string"):
+        record_stage(tmp_path / "records.json", stage, "a", "s", "m")
+
+
 def test_load_returns_empty_list_when_no_file(tmp_path):
     assert load_records(tmp_path / "missing.json") == []
 
